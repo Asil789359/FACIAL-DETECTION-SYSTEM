@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Management - Facial Recognition Attendance</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .sidebar {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .sidebar .nav-link {
+            color: rgba(255, 255, 255, 0.8);
+            transition: all 0.3s;
+        }
+        .sidebar .nav-link:hover,
+        .sidebar .nav-link.active {
+            color: white;
+            background: rgba(255, 255, 255, 0.1);
+        }
+        .main-content {
+            background: #f8f9fa;
+            min-height: 100vh;
+        }
+        .user-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        .user-card:hover {
+            transform: translateY(-5px);
+        }
+        .user-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2rem;
+            font-weight: bold;
+        }
+        .action-btn {
+            border-radius: 20px;
+            padding: 5px 15px;
+            font-size: 0.8rem;
+            transition: all 0.3s;
+        }
+        .action-btn:hover {
+            transform: scale(1.05);
+        }
+        .search-box {
+            background: white;
+            border-radius: 50px;
+            padding: 10px 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border: none;
+        }
+        .add-user-btn {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            border: none;
+            border-radius: 50px;
+            padding: 10px 25px;
+            transition: all 0.3s;
+        }
+        .add-user-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-2 sidebar p-0">
+                <div class="p-3">
+                    <h4 class="text-white mb-4">
+                        <i class="fas fa-user-check"></i> FaceAttend
+                    </h4>
+                    <nav class="nav flex-column">
+                        <a class="nav-link" href="/">
+                            <i class="fas fa-tachometer-alt"></i> Dashboard
+                        </a>
+                        <a class="nav-link" href="/register">
+                            <i class="fas fa-user-plus"></i> Register Face
+                        </a>
+                        <a class="nav-link" href="/attendance">
+                            <i class="fas fa-calendar-check"></i> Attendance
+                        </a>
+                        <a class="nav-link active" href="/users">
+                            <i class="fas fa-users"></i> Users
+                        </a>
+                    </nav>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-md-10 main-content p-4">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2>User Management</h2>
+                    <div>
+                        <a href="/register" class="btn add-user-btn text-white me-2">
+                            <i class="fas fa-user-plus"></i> Add New User
+                        </a>
+                        <a href="/" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left"></i> Back to Dashboard
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Search and Filter -->
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="input-group">
+                            <span class="input-group-text bg-white border-end-0">
+                                <i class="fas fa-search"></i>
+                            </span>
+                            <input type="text" class="form-control search-box border-start-0" 
+                                   id="search-input" placeholder="Search users by name or email...">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <select class="form-select" id="department-filter">
+                            <option value="">All Departments</option>
+                            <option value="Engineering">Engineering</option>
+                            <option value="Sales">Sales</option>
+                            <option value="Marketing">Marketing</option>
+                            <option value="HR">HR</option>
+                            <option value="Finance">Finance</option>
+                            <option value="Operations">Operations</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <select class="form-select" id="sort-by">
+                            <option value="name">Sort by Name</option>
+                            <option value="created">Sort by Created Date</option>
+                            <option value="department">Sort by Department</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Statistics -->
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <div class="user-card p-3">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h4 class="mb-0" id="total-users">0</h4>
+                                    <small class="text-muted">Total Users</small>
+                                </div>
+                                <div class="text-primary">
+                                    <i class="fas fa-users fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="user-card p-3">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h4 class="mb-0" id="active-today">0</h4>
+                                    <small class="text-muted">Active Today</small>
+                                </div>
+                                <div class="text-success">
+                                    <i class="fas fa-user-check fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="user-card p-3">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h4 class="mb-0" id="new-this-week">0</h4>
+                                    <small class="text-muted">New This Week</small>
+                                </div>
+                                <div class="text-info">
+                                    <i class="fas fa-user-plus fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="user-card p-3">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h4 class="mb-0" id="departments">0</h4>
+                                    <small class="text-muted">Departments</small>
+                                </div>
+                                <div class="text-warning">
+                                    <i class="fas fa-building fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Users Grid -->
+                <div class="row" id="users-container">
+                    <div class="col-12 text-center">
+                        <i class="fas fa-spinner fa-spin fa-2x"></i>
+                        <p class="mt-2">Loading users...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit User Modal -->
+    <div class="modal fade" id="editUserModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Edit User</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="edit-user-form">
+                        <input type="hidden" id="edit-user-id">
+                        <div class="mb-3">
+                            <label for="edit-name" class="form-label">Name</label>
+                            <input type="text" class="form-control" id="edit-name" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="edit-email" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="edit-email">
+                        </div>
+                        <div class="mb-3">
+                            <label for="edit-department" class="form-label">Department</label>
+                            <select class="form-select" id="edit-department">
+                                <option value="">Select Department</option>
+                                <option value="Engineering">Engineering</option>
+                                <option value="Sales">Sales</option>
+                                <option value="Marketing">Marketing</option>
+                                <option value="HR">HR</option>
+                                <option value="Finance">Finance</option>
+                                <option value="Operations">Operations</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="saveUser()">Save Changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal fade" id="deleteModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirm Delete</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Are you sure you want to delete this user? This action cannot be undone and will remove all associated attendance records.</p>
+                    <input type="hidden" id="delete-user-id">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-danger" onclick="confirmDelete()">Delete User</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let usersData = [];
+        let filteredUsers = [];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadUsers();
+            
+            // Event listeners
+            document.getElementById('search-input').addEventListener('input', filterUsers);
+            document.getElementById('department-filter').addEventListener('change', filterUsers);
+            document.getElementById('sort-by').addEventListener('change', sortUsers);
+        });
+
+        function loadUsers() {
+            fetch('/api/get_users')
+                .then(response => response.json())
+                .then(data => {
+                    usersData = data.users;
+                    filteredUsers = [...usersData];
+                    displayUsers(filteredUsers);
+                    updateStatistics();
+                })
+                .catch(error => {
+                    console.error('Error loading users:', error);
+                    document.getElementById('users-container').innerHTML = 
+                        '<div class="col-12 text-center text-danger">Error loading users</div>';
+                });
+        }
+
+        function displayUsers(users) {
+            const container = document.getElementById('users-container');
+            
+            if (users.length === 0) {
+                container.innerHTML = '<div class="col-12 text-center text-muted">No users found</div>';
+                return;
+            }
+            
+            container.innerHTML = '';
+            users.forEach(user => {
+                const userCard = createUserCard(user);
+                container.innerHTML += userCard;
+            });
+        }
+
+        function createUserCard(user) {
+            const initials = user[1].split(' ').map(n => n[0]).join('').toUpperCase();
+            const createdDate = new Date(user[4]).toLocaleDateString();
+            
+            return `
+                <div class="col-md-4 mb-4">
+                    <div class="user-card p-4">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="user-avatar me-3">
+                                ${initials}
+                            </div>
+                            <div class="flex-grow-1">
+                                <h5 class="mb-1">${user[1]}</h5>
+                                <small class="text-muted">${user[3] || 'No department'}</small>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <p class="mb-1"><i class="fas fa-envelope me-2"></i>${user[2] || 'No email'}</p>
+                            <p class="mb-1"><i class="fas fa-calendar me-2"></i>Joined ${createdDate}</p>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <button class="btn btn-sm btn-outline-primary action-btn" onclick="editUser(${user[0]}, '${user[1]}', '${user[2] || ''}', '${user[3] || ''}')">
+                                <i class="fas fa-edit"></i> Edit
+                            </button>
+                            <button class="btn btn-sm btn-outline-danger action-btn" onclick="deleteUser(${user[0]}, '${user[1]}')">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function filterUsers() {
+            const searchTerm = document.getElementById('search-input').value.toLowerCase();
+            const department = document.getElementById('department-filter').value;
+            
+            filteredUsers = usersData.filter(user => {
+                const matchesSearch = user[1].toLowerCase().includes(searchTerm) || 
+                                     (user[2] && user[2].toLowerCase().includes(searchTerm));
+                const matchesDepartment = !department || user[3] === department;
+                
+                return matchesSearch && matchesDepartment;
+            });
+            
+            sortUsers();
+        }
+
+        function sortUsers() {
+            const sortBy = document.getElementById('sort-by').value;
+            
+            filteredUsers.sort((a, b) => {
+                switch(sortBy) {
+                    case 'name':
+                        return a[1].localeCompare(b[1]);
+                    case 'created':
+                        return new Date(a[4]) - new Date(b[4]);
+                    case 'department':
+                        return (a[3] || '').localeCompare(b[3] || '');
+                    default:
+                        return 0;
+                }
+            });
+            
+            displayUsers(filteredUsers);
+        }
+
+        function editUser(id, name, email, department) {
+            document.getElementById('edit-user-id').value = id;
+            document.getElementById('edit-name').value = name;
+            document.getElementById('edit-email').value = email;
+            document.getElementById('edit-department').value = department;
+            
+            const modal = new bootstrap.Modal(document.getElementById('editUserModal'));
+            modal.show();
+        }
+
+        function saveUser() {
+            const id = document.getElementById('edit-user-id').value;
+            const name = document.getElementById('edit-name').value;
+            const email = document.getElementById('edit-email').value;
+            const department = document.getElementById('edit-department').value;
+            
+            // Note: This would need a backend endpoint to update user
+            // For now, just show a success message
+            alert('User update functionality would be implemented here');
+            bootstrap.Modal.getInstance(document.getElementById('editUserModal')).hide();
+        }
+
+        function deleteUser(id, name) {
+            document.getElementById('delete-user-id').value = id;
+            const modal = new bootstrap.Modal(document.getElementById('deleteModal'));
+            modal.show();
+        }
+
+        function confirmDelete() {
+            const userId = document.getElementById('delete-user-id').value;
+            
+            fetch(`/api/delete_user/${userId}`, {
+                method: 'DELETE'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    bootstrap.Modal.getInstance(document.getElementById('deleteModal')).hide();
+                    loadUsers(); // Reload users
+                } else {
+                    alert('Error deleting user: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error deleting user');
+            });
+        }
+
+        function updateStatistics() {
+            const totalUsers = usersData.length;
+            const departments = [...new Set(usersData.map(u => u[3]).filter(d => d))].length;
+            
+            document.getElementById('total-users').textContent = totalUsers;
+            document.getElementById('departments').textContent = departments;
+            
+            // Calculate active today (would need backend endpoint)
+            document.getElementById('active-today').textContent = '0';
+            
+            // Calculate new this week
+            const oneWeekAgo = new Date();
+            oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
+            const newThisWeek = usersData.filter(u => new Date(u[4]) > oneWeekAgo).length;
+            document.getElementById('new-this-week').textContent = newThisWeek;
+        }
+    </script>
+</body>
+</html>

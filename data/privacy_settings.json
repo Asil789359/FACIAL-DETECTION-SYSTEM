@@ -1,0 +1,10 @@
+{
+  "local_processing_only": true,
+  "store_face_images": false,
+  "encrypt_embeddings": true,
+  "auto_delete_images": true,
+  "data_retention_days": 365,
+  "audit_logging": true,
+  "network_access_disabled": true,
+  "privacy_mode": "strict"
+}
